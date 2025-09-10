@@ -65,7 +65,7 @@ describe("worlds", () => {
   it("lists worlds", async () => {
     const res = await Worlds.listWorlds(ctx, { page: 1, pageSize: 20 });
     expect(res.items.length).toBe(1);
-    expect(res.items[0].title).toBe("Alpha World");
+    expect(res.items[0]?.title).toBe("Alpha World");
   });
 
   it("gets world by id", async () => {

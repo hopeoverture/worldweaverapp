@@ -28,18 +28,31 @@ vi.mock("@/lib/supabase/server", () => {
     updated_at: "2024-01-01T00:00:00Z" 
   };
 
+  const mockQuery = {
+    eq: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: tpl, error: null }),
+  };
+
+  // Mock for listTemplates query chain: select("*").eq("world_id", worldId)
+  const mockEqForList = vi.fn().mockResolvedValue({ data: [tpl], error: null });
+
   return {
     createClient: vi.fn().mockResolvedValue({
       from: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            // For listTemplates - direct promise resolution
-            then: vi.fn().mockResolvedValue({ data: [tpl], error: null }),
-            // For getTemplate chain
-            limit: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({ data: tpl, error: null })
-            })
-          })
+          eq: vi.fn().mockImplementation((field, value) => {
+            if (field === "world_id") {
+              // For listTemplates
+              return Promise.resolve({ data: [tpl], error: null });
+            } else {
+              // For getTemplate chain
+              return {
+                limit: vi.fn().mockReturnThis(),
+                maybeSingle: vi.fn().mockResolvedValue({ data: tpl, error: null }),
+              };
+            }
+          }),
         }),
         insert: vi.fn().mockReturnValue({ 
           select: vi.fn().mockReturnValue({ 

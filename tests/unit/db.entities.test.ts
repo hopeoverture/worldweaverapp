@@ -59,10 +59,11 @@ describe("entities", () => {
     const res = await Entities.listEntities(ctx, { 
       worldId: "550e8400-e29b-41d4-a716-446655440000", 
       page: 1, 
-      pageSize: 20 
+      pageSize: 20,
+      sort: "updated_at"
     });
-    expect(res.items[0].title).toBe("Aerin the Bold");
-    expect(res.items[0].entity_type).toBe("character");
+    expect(res.items[0]?.title).toBe("Aerin the Bold");
+    expect(res.items[0]?.entity_type).toBe("character");
   });
 
   it("gets entity by id", async () => {
