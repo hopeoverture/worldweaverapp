@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import * as Entities from "@/lib/db/entities";
 
 vi.mock("@/lib/supabase/server", () => {
-  const rows: any[] = [
+  const rows: unknown[] = [
     { 
       id: "550e8400-e29b-41d4-a716-446655440002", 
       world_id: "550e8400-e29b-41d4-a716-446655440000", 

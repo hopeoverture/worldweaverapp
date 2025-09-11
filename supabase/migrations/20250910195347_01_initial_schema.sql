@@ -32,7 +32,7 @@ CREATE POLICY "Users can update own profile"
 -- WORLDS TABLE
 -- ==========================================
 CREATE TABLE worlds (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   summary TEXT,
   description TEXT,
@@ -52,7 +52,7 @@ CREATE INDEX worlds_created_at_idx ON worlds(created_at DESC);
 -- WORLD MEMBERS TABLE
 -- ==========================================
 CREATE TABLE world_members (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role user_role DEFAULT 'viewer' NOT NULL,
@@ -70,7 +70,7 @@ CREATE INDEX world_members_user_id_idx ON world_members(user_id);
 -- WORLD INVITATIONS TABLE
 -- ==========================================
 CREATE TABLE world_invitations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
   role user_role DEFAULT 'viewer' NOT NULL,
@@ -91,7 +91,7 @@ CREATE INDEX world_invitations_expires_at_idx ON world_invitations(expires_at);
 -- TEMPLATES TABLE
 -- ==========================================
 CREATE TABLE templates (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
@@ -112,7 +112,7 @@ CREATE INDEX templates_created_by_idx ON templates(created_by);
 -- FOLDERS TABLE
 -- ==========================================
 CREATE TABLE folders (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
@@ -132,7 +132,7 @@ CREATE INDEX folders_created_by_idx ON folders(created_by);
 -- ENTITIES TABLE
 -- ==========================================
 CREATE TABLE entities (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   folder_id UUID REFERENCES folders(id) ON DELETE SET NULL,
   template_id UUID REFERENCES templates(id) ON DELETE SET NULL,
@@ -171,7 +171,7 @@ CREATE INDEX entities_title_trgm_idx ON entities USING GIN(title gin_trgm_ops);
 -- RELATIONSHIPS TABLE
 -- ==========================================
 CREATE TABLE relationships (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   from_entity_id UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
   to_entity_id UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -195,7 +195,7 @@ CREATE INDEX relationships_kind_idx ON relationships(kind);
 -- COMMENTS TABLE
 -- ==========================================
 CREATE TABLE comments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_id UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
   content TEXT NOT NULL,
   author_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -216,7 +216,7 @@ CREATE INDEX comments_created_at_idx ON comments(created_at DESC);
 -- ACTIVITY TABLE
 -- ==========================================
 CREATE TABLE activity (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   entity_id UUID REFERENCES entities(id) ON DELETE CASCADE,
   actor_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -236,7 +236,7 @@ CREATE INDEX activity_action_idx ON activity(action);
 -- SAVED VIEWS TABLE
 -- ==========================================
 CREATE TABLE saved_views (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,

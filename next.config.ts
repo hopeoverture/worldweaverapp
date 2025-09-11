@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "2mb",
     },
   },
+  
+  // Disable tracing to fix Windows permission issues
+  outputFileTracingIncludes: {},
 
   // Turbopack configuration
   turbopack: {

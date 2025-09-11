@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function UnauthorizedPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -7,18 +9,18 @@ export default function UnauthorizedPage() {
           You don&apos;t have permission to access this resource.
         </p>
         <div className="space-y-2">
-          <a
+          <Link
             href="/worlds"
             className="block bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
           >
             Go to Worlds
-          </a>
-          <a
+          </Link>
+          <Link
             href="/auth/signin"
             className="block bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
           >
             Sign In
-          </a>
+          </Link>
         </div>
       </div>
     </div>

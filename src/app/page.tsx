@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getUser } from '@/lib/auth';
 
 export default async function Home() {
@@ -15,18 +16,18 @@ export default async function Home() {
           <div className="space-y-4">
             <p className="text-green-600">Welcome back, {user.email}!</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a
+              <Link
                 href="/worlds"
                 className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg"
               >
                 Go to Worlds
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/profile"
                 className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg"
               >
                 View Profile
-              </a>
+              </Link>
             </div>
           </div>
         ) : (
@@ -35,18 +36,18 @@ export default async function Home() {
               Get started by signing in to your account.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a
+              <Link
                 href="/auth/signin"
                 className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg"
               >
                 Sign In
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/auth/signup"
                 className="bg-green-500 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg"
               >
                 Sign Up
-              </a>
+              </Link>
             </div>
           </div>
         )}

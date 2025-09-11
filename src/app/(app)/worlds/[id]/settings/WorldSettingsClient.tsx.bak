@@ -1,0 +1,182 @@
+"use client";
+
+import { TWorld, TUserRole } from "@/lib/db/types";
+import { InviteForm, InviteFormValues } from "@/components/sharing/InviteForm";
+import { InviteList } from "@/components/sharing/InviteList";
+import { MembersTable } from "@/components/sharing/MembersTable";
+import { 
+  createInvitationAction,
+  cancelInvitationAction,
+  resendInvitationAction,
+  updateMemberRoleAction,
+  removeMemberAction,
+  transferOwnershipAction,
+  toggleWorldPublicAction,
+  listWorldMembersAction,
+  listWorldInvitationsAction
+} from "@/app/(app)/worlds/members/actions";
+import { useRouter } from "next/navigation";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+interface WorldSettingsClientProps {
+  world: TWorld;
+  currentUserId: string;
+  userRole: TUserRole;
+}
+
+export function WorldSettingsClient({ world, currentUserId, userRole }: WorldSettingsClientProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  // Fetch members
+  const { data: members = [], isLoading: membersLoading } = useQuery({
+    queryKey: ["world-members", world.id],
+    queryFn: () => listWorldMembersAction(world.id),
+  });
+
+  // Fetch invitations (only for owners and editors)
+  const { data: invitations = [], isLoading: invitationsLoading } = useQuery({
+    queryKey: ["world-invitations", world.id],
+    queryFn: () => listWorldInvitationsAction(world.id),
+    enabled: ["owner", "editor"].includes(userRole),
+  });
+
+  // Mutations
+  const createInviteMutation = useMutation({
+    mutationFn: async (data: InviteFormValues) => {
+      await createInvitationAction({ worldId: world.id, email: data.email, role: data.role });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-invitations", world.id] });
+    },
+  });
+
+  const cancelInviteMutation = useMutation({
+    mutationFn: async (invitationId: string) => {
+      await cancelInvitationAction({ invitationId, worldId: world.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-invitations", world.id] });
+    },
+  });
+
+  const resendInviteMutation = useMutation({
+    mutationFn: async (invitationId: string) => {
+      await resendInvitationAction({ invitationId, worldId: world.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-invitations", world.id] });
+    },
+  });
+
+  const updateRoleMutation = useMutation({
+    mutationFn: async ({ memberId, role }: { memberId: string; role: TUserRole }) => {
+      await updateMemberRoleAction({ memberId, worldId: world.id, role });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-members", world.id] });
+    },
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await removeMemberAction({ worldId: world.id, userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-members", world.id] });
+    },
+  });
+
+  const transferOwnershipMutation = useMutation({
+    mutationFn: async (newOwnerId: string) => {
+      await transferOwnershipAction({ worldId: world.id, newOwnerId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["world-members", world.id] });
+      router.refresh(); // Refresh to update user role
+    },
+  });
+
+  const togglePublicMutation = useMutation({
+    mutationFn: (isPublic: boolean) => 
+      toggleWorldPublicAction({ worldId: world.id, isPublic }),
+    onSuccess: () => {
+      router.refresh(); // Refresh to update world data
+    },
+  });
+
+  const canInvite = ["owner", "editor"].includes(userRole);
+  const canManagePublic = userRole === "owner";
+
+  return (
+    <div className="space-y-8">
+      {/* Public Access Section */}
+      {canManagePublic && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Public Access</h2>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-700">
+                Make this world publicly visible
+              </p>
+              <p className="text-sm text-gray-500">
+                Anyone with the link will be able to view this world (read-only).
+              </p>
+            </div>
+            <label className="inline-flex items-center">
+              <input
+                type="checkbox"
+                checked={world.is_public}
+                onChange={(e) => togglePublicMutation.mutate(e.target.checked)}
+                disabled={togglePublicMutation.isPending}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* Invite Section */}
+      {canInvite && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Invite Members</h2>
+          <InviteForm
+            onSubmit={(values) => createInviteMutation.mutateAsync(values)}
+            allowedRoles={userRole === "owner" ? ["owner", "editor", "viewer"] : ["editor", "viewer"]}
+          />
+        </div>
+      )}
+
+      {/* Pending Invitations */}
+      {canInvite && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          {invitationsLoading ? (
+            <div className="text-center py-4">Loading invitations...</div>
+          ) : (
+            <InviteList
+              invitations={invitations.filter(inv => inv.status === "pending")}
+              onCancel={async (id) => { await cancelInviteMutation.mutateAsync(id); }}
+              onResend={async (id) => { await resendInviteMutation.mutateAsync(id); }}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Members Table */}
+      <div className="rounded-lg border border-gray-200 bg-white p-6">
+        {membersLoading ? (
+          <div className="text-center py-4">Loading members...</div>
+        ) : (
+          <MembersTable
+            members={members}
+            currentUserId={currentUserId}
+            userRole={userRole}
+            onUpdateRole={async (memberId, role) => { await updateRoleMutation.mutateAsync({ memberId, role }); }}
+            onRemoveMember={async (userId) => { await removeMemberMutation.mutateAsync(userId); }}
+            onTransferOwnership={async (newOwnerId) => { await transferOwnershipMutation.mutateAsync(newOwnerId); }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

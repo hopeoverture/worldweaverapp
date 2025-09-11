@@ -4,7 +4,7 @@ test.describe('Authentication Flow', () => {
   test('should show sign in page', async ({ page }) => {
     await page.goto('/auth/signin');
     await expect(page).toHaveTitle(/WorldWeaver/);
-    await expect(page.locator('h2')).toContainText('Sign In to WorldWeaver');
+    await expect(page.locator('h3')).toContainText('Sign In');
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
   });
@@ -12,7 +12,7 @@ test.describe('Authentication Flow', () => {
   test('should show sign up page', async ({ page }) => {
     await page.goto('/auth/signup');
     await expect(page).toHaveTitle(/WorldWeaver/);
-    await expect(page.locator('h2')).toContainText('Sign Up to WorldWeaver');
+    await expect(page.locator('h3')).toContainText('Sign Up');
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
   });

@@ -12,6 +12,7 @@ type Ctx = { userId: string };
 export const ListEntitiesParams = PageParams.extend({
   worldId: z.string().uuid(),
   type: z.string().optional(),
+  templateId: z.string().uuid().optional(),
   folderId: z.string().uuid().optional(),
   q: z.string().trim().optional(), // search on FTS title+summary
   includeDeleted: z.boolean().optional(),
@@ -27,6 +28,7 @@ export async function listEntities(ctx: Ctx, params: TListEntitiesParams) {
   let q = supabase.from("entities").select("*", { count: "exact" }).eq("world_id", p.worldId);
 
   if (p.type) q = q.eq("entity_type", p.type);
+  if (p.templateId) q = q.eq("template_id", p.templateId);
   if (p.folderId) q = q.eq("folder_id", p.folderId);
   if (!p.includeDeleted) q = q.eq("is_deleted", false);
 

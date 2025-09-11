@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireAuth, getSession } from '@/lib/auth';
 import { UserMenu } from '@/components/ui/user-menu';
 
@@ -100,12 +101,12 @@ export default async function ProfilePage() {
         </div>
 
         <div className="mt-6 text-center">
-          <a
+          <Link
             href="/worlds"
             className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
           >
             Back to Worlds
-          </a>
+          </Link>
         </div>
       </main>
     </div>

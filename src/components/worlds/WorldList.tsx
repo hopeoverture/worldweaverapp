@@ -7,7 +7,7 @@ import { WorldForm, type WorldFormValues } from "./WorldForm";
 async function fetchWorlds() {
   const res = await fetch("/api/worlds");
   if (!res.ok) throw new Error("Failed to load worlds");
-  return (await res.json()) as { items: any[]; total: number };
+  return (await res.json()) as { items: unknown[]; total: number };
 }
 
 export function WorldList({
@@ -15,8 +15,8 @@ export function WorldList({
   updateWorld,
   deleteWorld,
 }: {
-  createWorld: (values: WorldFormValues) => Promise<any>;
-  updateWorld: (id: string, values: Partial<WorldFormValues>) => Promise<any>;
+  createWorld: (values: WorldFormValues) => Promise<unknown>;
+  updateWorld: (id: string, values: Partial<WorldFormValues>) => Promise<unknown>;
   deleteWorld: (id: string) => Promise<void>;
 }) {
   const qc = useQueryClient();
@@ -29,9 +29,9 @@ export function WorldList({
     mutationFn: createWorld,
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: ["worlds"] });
-      const prev = qc.getQueryData<any>(["worlds"]);
-      qc.setQueryData(["worlds"], (old: any) => ({
-        ...old, items: [{ id: "temp", ...vars }, ...(old?.items ?? [])]
+      const prev = qc.getQueryData<unknown>(["worlds"]);
+      qc.setQueryData(["worlds"], (old: Record<string, unknown>) => ({
+        ...old, items: [{ id: "temp", ...vars }, ...((old?.items as Array<unknown>) ?? [])]
       }));
       return { prev };
     },
@@ -44,10 +44,10 @@ export function WorldList({
       updateWorld(id, values),
     onMutate: async ({ id, values }) => {
       await qc.cancelQueries({ queryKey: ["worlds"] });
-      const prev = qc.getQueryData<any>(["worlds"]);
-      qc.setQueryData(["worlds"], (old: any) => ({
+      const prev = qc.getQueryData<unknown>(["worlds"]);
+      qc.setQueryData(["worlds"], (old: Record<string, unknown>) => ({
         ...old,
-        items: (old?.items ?? []).map((w: any) => (w.id === id ? { ...w, ...values } : w)),
+        items: ((old?.items as Array<Record<string, unknown>>) ?? []).map((w) => (w.id === id ? { ...w, ...values } : w)),
       }));
       return { prev };
     },
@@ -59,9 +59,9 @@ export function WorldList({
     mutationFn: deleteWorld,
     onMutate: async (id: string) => {
       await qc.cancelQueries({ queryKey: ["worlds"] });
-      const prev = qc.getQueryData<any>(["worlds"]);
-      qc.setQueryData(["worlds"], (old: any) => ({
-        ...old, items: (old?.items ?? []).filter((w: any) => w.id !== id)
+      const prev = qc.getQueryData<unknown>(["worlds"]);
+      qc.setQueryData(["worlds"], (old: Record<string, unknown>) => ({
+        ...old, items: ((old?.items as Array<Record<string, unknown>>) ?? []).filter((w) => w.id !== id)
       }));
       return { prev };
     },

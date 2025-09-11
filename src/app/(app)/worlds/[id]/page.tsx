@@ -22,7 +22,15 @@ export default async function WorldDetailPage({ params }: { params: { id: string
       <div className="text-sm text-neutral-500">
         {world.is_public ? "Public" : "Private"} • Updated {new Date(world.updated_at).toLocaleString()}
       </div>
-      {/* In a later step we'll add tabs (Entities, Folders, Members, Settings) */}
+      <div className="flex gap-4 pt-4">
+        <Link href={`/(app)/worlds/${params.id}/browse`} className="underline underline-offset-4">
+          Browse
+        </Link>
+        <Link href={`/(app)/worlds/${params.id}/settings`} className="underline underline-offset-4">
+          Settings
+        </Link>
+        {/* In a later step we'll add tabs (Entities, Folders, Members) */}
+      </div>
     </section>
   );
 }

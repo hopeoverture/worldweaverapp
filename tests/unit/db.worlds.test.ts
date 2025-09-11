@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import * as Worlds from "@/lib/db/worlds";
 
 // mock supabase server client
 vi.mock("@/lib/supabase/server", () => {
-  const rows: any[] = [
+  const rows: unknown[] = [
     { 
       id: "550e8400-e29b-41d4-a716-446655440000", 
       owner_id: "550e8400-e29b-41d4-a716-446655440001", 
@@ -24,7 +24,7 @@ vi.mock("@/lib/supabase/server", () => {
   const mockRange = vi.fn().mockResolvedValue({ data: rows, error: null, count: 1 });
   const mockLimit = vi.fn().mockReturnThis();
   const mockMaybeSingle = vi.fn().mockResolvedValue({ data: rows[0], error: null });
-  const mockSingle = vi.fn().mockResolvedValue({ data: rows[0], error: null });
+  const _mockSingle = vi.fn().mockResolvedValue({ data: rows[0], error: null });
   const mockInsert = vi.fn().mockReturnValue({ 
     select: vi.fn().mockReturnValue({ 
       single: vi.fn().mockResolvedValue({ data: rows[0], error: null }) 
